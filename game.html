@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reverse Thinking Game</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body {
+    text-align: center;
+    background: #111;
+    color: white;
+    font-family: Arial;
+}
+
+h1 {
+    margin-top: 10px;
+}
+
+#gameBox {
+    margin-top: 30px;
+    padding: 20px;
+    border: 2px solid white;
+    display: inline-block;
+}
+
+#instruction {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#score, #timer {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+#result {
+    margin-top: 15px;
+    font-size: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Reverse Thinking Game</h1>
+
+<div id="gameBox">
+    <div id="instruction">Press Start</div>
+    <button id="actionBtn">CLICK</button>
+    <br>
+    <button id="startBtn">Start Game</button>
+
+    <div id="score">Score: 0</div>
+    <div id="timer">Time: 20</div>
+</div>
+
+<div id="result"></div>
+
+<script>
+let score = 0;
+let time = 20;
+let gameRunning = false;
+let currentRule = "";
+
+function newInstruction() {
+    const instructions = [
+        "CLICK",
+        "DON'T CLICK",
+        "DOUBLE CLICK",
+        "DON'T DOUBLE CLICK"
+    ];
+
+    currentRule = instructions[Math.floor(Math.random() * instructions.length)];
+    $("#instruction").text(currentRule);
+}
+
+// Start Game
+$("#startBtn").click(function() {
+    score = 0;
+    time = 20;
+    gameRunning = true;
+    $("#result").text("");
+    $("#score").text("Score: " + score);
+
+    newInstruction();
+
+    let timerInterval = setInterval(function() {
+        time--;
+        $("#timer").text("Time: " + time);
+
+        if (time <= 0) {
+            clearInterval(timerInterval);
+            gameRunning = false;
+            $("#result").text("🏁 Game Over! Final Score: " + score);
+        }
+    }, 1000);
+
+    // Change instruction every 2 sec
+    let ruleInterval = setInterval(function() {
+        if (!gameRunning) {
+            clearInterval(ruleInterval);
+        } else {
+            newInstruction();
+        }
+    }, 2000);
+});
+
+// Click logic
+let clickCount = 0;
+
+$("#actionBtn").click(function() {
+    if (!gameRunning) return;
+
+    clickCount++;
+
+    setTimeout(() => {
+        evaluate(clickCount);
+        clickCount = 0;
+    }, 300);
+});
+
+function evaluate(count) {
+    let correct = false;
+
+    if (currentRule === "CLICK" && count === 1) correct = true;
+    if (currentRule === "DON'T CLICK" && count === 0) correct = true;
+    if (currentRule === "DOUBLE CLICK" && count === 2) correct = true;
+    if (currentRule === "DON'T DOUBLE CLICK" && count !== 2) correct = true;
+
+    if (correct) {
+        score++;
+    } else {
+        score--;
+    }
+
+    $("#score").text("Score: " + score);
+}
+</script>
+
+</body>
+</html>
